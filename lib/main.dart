@@ -257,7 +257,7 @@ class _MonthlyDueTabState extends State<MonthlyDueTab> {
                 children: [
                   Expanded(
                     child: DropdownButtonFormField<int>(
-                      initialValue: _selectedMonth,
+                      Value: _selectedMonth,
                       decoration: const InputDecoration(labelText: 'Due Month'),
                       items: List.generate(12, (i) => DropdownMenuItem(value: i + 1, child: Text(_months[i]))),
                       onChanged: (v) => setState(() => _selectedMonth = v ?? _selectedMonth),
@@ -266,7 +266,7 @@ class _MonthlyDueTabState extends State<MonthlyDueTab> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: DropdownButtonFormField<String>(
-                      initialValue: _policyType,
+                      Value: _policyType,
                       decoration: const InputDecoration(labelText: 'Type'),
                       items: ['All', 'Life', 'Health', 'Motor']
                           .map((t) => DropdownMenuItem(value: t, child: Text(t
