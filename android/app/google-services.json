@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "658793352459",
+    "project_id": "ram-finserve-crm",
+    "storage_bucket": "ram-finserve-crm.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:658793352459:android:f93c8d5003c32c1a3b260e",
+        "android_client_info": {
+          "package_name": "com.licram.crm.ram_finserve_crm"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD33pUzY_FXBm716Z26GQvtlKFZy5cuLrQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
