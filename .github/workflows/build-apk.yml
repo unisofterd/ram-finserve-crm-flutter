@@ -38,34 +38,37 @@ jobs:
           }
           EOF
           
-      - name: Configure Google Services Gradle plugin for Firebase
-        run: |
-          python3 - << 'EOF'
-          import pathlib, re
+     - name: Configure Google Services Gradle plugin for Firebase
+    run: |
+      python3 - << 'EOF'
+      import pathlib, re
 
-          settings_kts = pathlib.Path("android/settings.gradle.kts")
-          if settings_kts.exists():
-              txt = settings_kts.read_text()
-              if "com.google.gms.google-services" not in txt:
-                  txt = txt.replace(
-                      'id("org.jetbrains.kotlin.android")',
-                      'id("com.google.gms.google-services") version "4.4.2" apply false\n    id("org.jetbrains.kotlin.android")',
-                  )
-                  settings_kts.write_text(txt)
-    
-          app_kts = pathlib.Path("android/app/build.gradle.kts")
-          if app_kts.exists():
-              txt = app_kts.read_text()
-              if "com.google.gms.google-services" not in txt:
-                  txt = txt.replace(
-                      'id("kotlin-android")',
-                      'id("kotlin-android")\n    id("com.google.gms.google-services")',
-                  )
-              txt = re.sub(r"compileSdk\s*=\s*[^\r\n]+", "compileSdk = 36", txt)
-              txt = re.sub(r"targetSdk\s*=\s*[^\r\n]+", "targetSdk = 36", txt)
-              txt = txt.replace("minSdk = flutter.minSdkVersion", "minSdk = 23")
-              app_kts.write_text(txt)
-          EOF
+      settings_kts = pathlib.Path("android/settings.gradle.kts")
+      if settings_kts.exists():
+          txt = settings_kts.read_text()
+          if "com.google.gms.google-services" not in txt:
+              txt = txt.replace(
+                  'id("org.jetbrains.kotlin.android")',
+                  'id("com.google.gms.google-services") version "4.4.2" apply false\n    id("org.jetbrains.kotlin.android")',
+              )
+              settings_kts.write_text(txt)
+
+      app_kts = pathlib.Path("android/app/build.gradle.kts")
+      if app_kts.exists():
+          txt = app_kts.read_text()
+          if "com.google.gms.google-services" not in txt:
+              txt = txt.replace(
+                  'id("kotlin-android")',
+                  'id("kotlin-android")\n    id("com.google.gms.google-services")',
+              )
+          txt = re.sub(r"(compileSdk\s*(?:=|\s))\s*[^\r\n]+", r"\g<1> 36", txt)
+          txt = re.sub(r"(targetSdk\s*(?:=|\s))\s*[^\r\n]+", r"\g<1> 36", txt)
+          txt = re.sub(r"(minSdk\s*(?:=|\s))\s*flutter\.minSdkVersion", r"\g<1> 23", txt)
+          app_kts.write_text(txt)
+          for line in txt.splitlines():
+              if any(k in line for k in ("compileSdk", "targetSdk", "minSdk", "namespace", "applicationId")):
+                  print(line)
+      EOF
       
       - name: Install dependencies
         run: flutter pub get
