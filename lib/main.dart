@@ -37,7 +37,6 @@ class RamFinserveApp extends StatelessWidget {
   }
 }
 
-// --- 1. PASSWORD LOGIN GATE ---
 class LoginGate extends StatefulWidget {
   const LoginGate({super.key});
 
@@ -113,7 +112,6 @@ class _LoginGateState extends State<LoginGate> {
   }
 }
 
-// --- SHARED HELPERS ---
 String safeDocKey(String raw) =>
     raw.trim().replaceAll(RegExp(r'[^A-Za-z0-9_\-]'), '_');
 
@@ -204,7 +202,6 @@ Future<void> launchWhatsApp(String mobile, String message) async {
   await launchUrl(uri, mode: LaunchMode.externalApplication);
 }
 
-// --- 2. MAIN NAVIGATION SCREEN ---
 class MainHomeScreen extends StatefulWidget {
   const MainHomeScreen({super.key});
 
@@ -258,7 +255,6 @@ class _MainHomeScreenState extends State<MainHomeScreen> {
   }
 }
 
-// --- TAB 1: MONTHLY DUE ---
 class MonthlyDueTab extends StatefulWidget {
   const MonthlyDueTab({super.key});
 
@@ -451,7 +447,6 @@ class _MonthlyDueTabState extends State<MonthlyDueTab> {
   }
 }
 
-// --- TAB 2: ALL POLICIES ---
 class AllPoliciesTab extends StatefulWidget {
   const AllPoliciesTab({super.key});
 
@@ -540,7 +535,6 @@ class _AllPoliciesTabState extends State<AllPoliciesTab> {
   }
 }
 
-// --- REUSABLE POLICY CARD + FULL DETAIL / EDIT / DELETE / PDF SCREEN ---
 class PolicyCard extends StatelessWidget {
   final String docId;
   final Map<String, dynamic> data;
@@ -870,7 +864,6 @@ class _PolicyDetailScreenState extends State<PolicyDetailScreen> {
   }
 }
 
-// --- TAB 3: ADD POLICY ---
 class AddPolicyTab extends StatefulWidget {
   const AddPolicyTab({super.key});
 
@@ -1139,7 +1132,6 @@ class _AddPolicyTabState extends State<AddPolicyTab> {
   }
 }
 
-// --- TAB 4: CUSTOMER MASTER & CLOUD VAULT ---
 class CustomerMasterTab extends StatefulWidget {
   const CustomerMasterTab({super.key});
 
@@ -1251,7 +1243,6 @@ class _CustomerMasterTabState extends State<CustomerMasterTab> {
   }
 }
 
-// --- TAB 5: PROSPECTS ---
 class ProspectsTab extends StatelessWidget {
   const ProspectsTab({super.key});
 
@@ -1368,7 +1359,6 @@ class ProspectsTab extends StatelessWidget {
   }
 }
 
-// --- FAMILY HEAD 360° DASHBOARD SCREEN ---
 class FamilyDashboardScreen extends StatefulWidget {
   const FamilyDashboardScreen({super.key});
 
