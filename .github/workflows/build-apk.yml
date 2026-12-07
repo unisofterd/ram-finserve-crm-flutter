@@ -24,12 +24,11 @@ jobs:
           channel: "stable"
 
       - name: Generate Android platform files if missing
-        run: |
-          flutter create --platforms=android --org com.licram.crm .
+        run: flutter create --platforms=android --org com.licram.crm .
 
       - name: Configure Google Services Gradle plugin for Firebase
         run: |
-          python3 -c '
+          python3 - << 'EOF'
           import pathlib
 
           settings_kts = pathlib.Path("android/settings.gradle.kts")
@@ -37,8 +36,8 @@ jobs:
               txt = settings_kts.read_text()
               if "com.google.gms.google-services" not in txt:
                   txt = txt.replace(
-                      "id(\"org.jetbrains.kotlin.android\")",
-                      "id(\"com.google.gms.google-services\") version \"4.4.2\" apply false\n    id(\"org.jetbrains.kotlin.android\")"
+                      'id("org.jetbrains.kotlin.android")',
+                      'id("com.google.gms.google-services") version "4.4.2" apply false\n    id("org.jetbrains.kotlin.android")',
                   )
                   settings_kts.write_text(txt)
 
@@ -47,19 +46,19 @@ jobs:
               txt = app_kts.read_text()
               if "com.google.gms.google-services" not in txt:
                   txt = txt.replace(
-                      "id(\"kotlin-android\")",
-                      "id(\"kotlin-android\")\n    id(\"com.google.gms.google-services\")"
+                      'id("kotlin-android")',
+                      'id("kotlin-android")\n    id("com.google.gms.google-services")',
                   )
               txt = txt.replace("minSdk = flutter.minSdkVersion", "minSdk = 23")
               app_kts.write_text(txt)
-          '
+          EOF
 
       - name: Install dependencies
         run: flutter pub get
-      
+
       - name: Analyze Dart code
         run: flutter analyze
-        
+
       - name: Build release APK
         run: flutter build apk --release
 
