@@ -1,19 +1,19 @@
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:open_filex/open_filex.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:ram_finserve_crm/main.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
-void main() {
-  testWidgets('RamFinserveApp builds cleanly', (WidgetTester tester) async {
-    await tester.pumpWidget(const RamFinserveApp());
-    expect(find.byType(RamFinserveApp), findsOneWidget);
-  });
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp();
+  runApp(const RamFinserveApp());
 }
 
 class RamFinserveApp extends StatelessWidget {
@@ -37,6 +37,7 @@ class RamFinserveApp extends StatelessWidget {
   }
 }
 
+// --- 1. PASSWORD LOGIN GATE ---
 class LoginGate extends StatefulWidget {
   const LoginGate({super.key});
 
@@ -45,7 +46,7 @@ class LoginGate extends StatefulWidget {
 }
 
 class _LoginGateState extends State<LoginGate> {
-  final _pwdCtrl = TextEditingController();
+  final TextEditingController _pwdCtrl = TextEditingController();
   bool _unlocked = false;
   String? _err;
 
@@ -80,19 +81,28 @@ class _LoginGateState extends State<LoginGate> {
               children: [
                 const Icon(Icons.shield_outlined, size: 64, color: Color(0xFF0D47A1)),
                 const SizedBox(height: 12),
-                const Text('Ram Finserve CRM', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+                const Text(
+                  'Ram Finserve CRM',
+                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                ),
                 const SizedBox(height: 20),
                 TextField(
                   controller: _pwdCtrl,
                   obscureText: true,
-                  decoration: InputDecoration(labelText: 'Access Password', errorText: _err),
+                  decoration: InputDecoration(
+                    labelText: 'Access Password',
+                    errorText: _err,
+                  ),
                   onSubmitted: (_) => _check(),
                 ),
                 const SizedBox(height: 16),
                 SizedBox(
                   width: double.infinity,
                   height: 48,
-                  child: FilledButton(onPressed: _check, child: const Text('Login')),
+                  child: FilledButton(
+                    onPressed: _check,
+                    child: const Text('Login'),
+                  ),
                 ),
               ],
             ),
@@ -103,8 +113,12 @@ class _LoginGateState extends State<LoginGate> {
   }
 }
 
-String safeDocKey(String raw) => raw.trim().replaceAll(RegExp(r'[^A-Za-z0-9_\-]'), '_');
-String normPolKey(String raw) => raw.replaceAll(RegExp(r'\s+'), '').toUpperCase();
+// --- SHARED HELPERS ---
+String safeDocKey(String raw) =>
+    raw.trim().replaceAll(RegExp(r'[^A-Za-z0-9_\-]'), '_');
+
+String normPolKey(String raw) =>
+    raw.replaceAll(RegExp(r'\s+'), '').toUpperCase();
 
 Map<String, dynamic> asMap(Object? raw) {
   if (raw is Map<String, dynamic>) return raw;
@@ -140,7 +154,8 @@ bool isDueInMonth(Map<String, dynamic> r, int mon) {
     if (insts is List) {
       for (final x in insts) {
         final xm = asMap(x);
-        if (xm.isNotEmpty && (xm['status'] ?? '').toString().toLowerCase() != 'paid') {
+        if (xm.isNotEmpty &&
+            (xm['status'] ?? '').toString().toLowerCase() != 'paid') {
           final dd = parseAnyDate(xm['due_date']);
           if (dd != null && dd.month == mon) return true;
         }
@@ -158,7 +173,11 @@ bool isDueInMonth(Map<String, dynamic> r, int mon) {
       (mode.contains('quart') && diff % 3 == 0);
 }
 
-Future<void> openZlibB64File(BuildContext context, String filename, String zlibB64) async {
+Future<void> openZlibB64File(
+  BuildContext context,
+  String filename,
+  String zlibB64,
+) async {
   try {
     final compressed = base64Decode(zlibB64);
     final rawBytes = zlib.decode(compressed);
@@ -168,7 +187,9 @@ Future<void> openZlibB64File(BuildContext context, String filename, String zlibB
     await OpenFilex.open(file.path);
   } catch (e) {
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not open file: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not open file: $e')),
+      );
     }
   }
 }
@@ -177,10 +198,13 @@ Future<void> launchWhatsApp(String mobile, String message) async {
   final digits = mobile.replaceAll(RegExp(r'\D'), '');
   if (digits.length < 10) return;
   final phone10 = digits.substring(digits.length - 10);
-  final uri = Uri.parse('https://wa.me/91$phone10?text=${Uri.encodeComponent(message)}');
+  final uri = Uri.parse(
+    'https://wa.me/91$phone10?text=${Uri.encodeComponent(message)}',
+  );
   await launchUrl(uri, mode: LaunchMode.externalApplication);
 }
 
+// --- 2. MAIN NAVIGATION SCREEN ---
 class MainHomeScreen extends StatefulWidget {
   const MainHomeScreen({super.key});
 
@@ -193,7 +217,7 @@ class _MainHomeScreenState extends State<MainHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final pages = [
+    final pages = <Widget>[
       const MonthlyDueTab(),
       const AllPoliciesTab(),
       const AddPolicyTab(),
@@ -203,12 +227,18 @@ class _MainHomeScreenState extends State<MainHomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Ram Finserve CRM', style: TextStyle(fontWeight: FontWeight.bold)),
+        title: const Text(
+          'Ram Finserve CRM',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
         actions: [
           IconButton(
             tooltip: 'Family 360 Dashboard',
             icon: const Icon(Icons.dashboard_rounded),
-            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const FamilyDashboardScreen())),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const FamilyDashboardScreen()),
+            ),
           ),
         ],
       ),
@@ -228,6 +258,7 @@ class _MainHomeScreenState extends State<MainHomeScreen> {
   }
 }
 
+// --- TAB 1: MONTHLY DUE ---
 class MonthlyDueTab extends StatefulWidget {
   const MonthlyDueTab({super.key});
 
@@ -241,9 +272,31 @@ class _MonthlyDueTabState extends State<MonthlyDueTab> {
   String _status = 'All';
   String _search = '';
 
-  static const _months = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December'
+  static const List<String> _months = <String>[
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ];
+
+  static const List<String> _types = <String>['All', 'Life', 'Health', 'Motor'];
+
+  static const List<String> _statuses = <String>[
+    'All',
+    'Force',
+    'Revival',
+    'Matured',
+    'Expired',
+    'Surrendered',
+    'Other',
   ];
 
   @override
@@ -253,21 +306,3 @@ class _MonthlyDueTabState extends State<MonthlyDueTab> {
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
           child: Column(
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: DropdownButtonFormField<int>(
-                      Value: _selectedMonth,
-                      decoration: const InputDecoration(labelText: 'Due Month'),
-                      items: List.generate(12, (i) => DropdownMenuItem(value: i + 1, child: Text(_months[i]))),
-                      onChanged: (v) => setState(() => _selectedMonth = v ?? _selectedMonth),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: DropdownButtonFormField<String>(
-                      Value: _policyType,
-                      decoration: const InputDecoration(labelText: 'Type'),
-                      items: ['All', 'Life', 'Health', 'Motor']
-                          .map((t) => DropdownMenuItem(value: t, child: Text(t
