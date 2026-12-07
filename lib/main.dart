@@ -1154,7 +1154,7 @@ class _CustomerMasterTabState extends State<CustomerMasterTab> {
     final res = await FilePicker.platform.pickFiles(withData: true);
     if (res == null || res.files.single.bytes == null) return;
     final f = res.files.single;
-    final compressed = zlib.encode(f.bytes!, level: 9);
+    final compressed = ZLibCodec(level: 9).encode(f.bytes!);
     final b64 = base64Encode(compressed);
     if (b64.length > 940000) {
       if (mounted) {
