@@ -39,7 +39,8 @@ jobs:
           EOF
           
        - name: Configure Google Services Gradle plugin for Firebase
-run: |
+          
+          run: |
           python3 - << 'EOF'
           import pathlib, re
 
