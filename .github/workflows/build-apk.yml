@@ -24,8 +24,19 @@ jobs:
           channel: "stable"
 
       - name: Generate Android platform files if missing
-        run: flutter create --platforms=android --org com.licram.crm .
+        run: |
+          flutter create --platforms=android --org com.licram.crm .
+          cat << 'EOF' > test/widget_test.dart
+          import 'package:flutter_test/flutter_test.dart';
+          import 'package:ram_finserve_crm/main.dart';
 
+          void main() {
+            testWidgets('RamFinserveApp builds cleanly', (WidgetTester tester) async {
+              await tester.pumpWidget(const RamFinserveApp());
+              expect(find.byType(RamFinserveApp), findsOneWidget);
+            });
+          }
+          EOF
       - name: Configure Google Services Gradle plugin for Firebase
         run: |
           python3 - << 'EOF'
