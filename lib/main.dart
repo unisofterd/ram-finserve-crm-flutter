@@ -405,8 +405,8 @@ class _MonthlyDueTabState extends State<MonthlyDueTab> {
 
               final totalPrem = docs.fold<double>(
                 0.0,
-                (sum, d) =>
-                    sum +
+                (acc, d) =>
+                    acc +
                     (double.tryParse((asMap(d.data())['premium'] ?? 0).toString()) ??
                         0.0),
               );
