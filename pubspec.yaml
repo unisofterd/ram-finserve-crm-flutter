@@ -1,5 +1,5 @@
 name: ram_finserve_crm
-description: Ram Finserve CRM mobile app for policies, renewals, clients, and prospects.
+description: Ram Finserve CRM mobile app for LIC, Star Health, and Motor policies, renewals, clients, and prospects.
 publish_to: 'none'
 version: 1.0.0+1
 
