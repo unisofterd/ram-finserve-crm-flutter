@@ -6,13 +6,14 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:open_filex/open_filex.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ram_finserve_crm/main.dart';
 
-void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp();
-  runApp(const RamFinserveApp());
+void main() {
+  testWidgets('RamFinserveApp builds cleanly', (WidgetTester tester) async {
+    await tester.pumpWidget(const RamFinserveApp());
+    expect(find.byType(RamFinserveApp), findsOneWidget);
+  });
 }
 
 class RamFinserveApp extends StatelessWidget {
