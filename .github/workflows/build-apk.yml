@@ -51,22 +51,24 @@ jobs:
 
       - name: Install dependencies
         run: flutter pub get
-
-      - name: Configure Firebase and Android SDK 36
+    
+      - name: Configure Gradle 9.3.1, Firebase, and SDK 36
         run: |
           python3 - << 'EOF'
           import pathlib, re
 
-          settings_kts = pathlib.Path("android/settings.gradle.kts")
-          if settings_kts.exists():
-              stxt = settings_kts.read_text()
-              if "com.google.gms.google-services" not in stxt:
-                  stxt = stxt.replace(
-                      'id("org.jetbrains.kotlin.android")',
-                      'id("com.google.gms.google-services") version "4.4.2" apply false\n    id("org.jetbrains.kotlin.android")',
-                  )
-                  settings_kts.write_text(stxt)
-
+          gw = pathlib.Path("android/gradle/wrapper/gradle-wrapper.properties")
+          if gw.exists():
+              gtxt = gw.read_text()
+              gtxt = re.sub(
+                  r"distributionUrl=.*",
+                  r"distributionUrl=https\\://services.gradle.org/distributions/gradle-9.3.1-bin.zip",
+                  gtxt,
+              )
+              gw.write_text(gtxt)
+              print("=== gradle-wrapper.properties ===")
+              print(gtxt)
+    
           app_kts = pathlib.Path("android/app/build.gradle.kts")
           if app_kts.exists():
               atxt = app_kts.read_text()
@@ -91,10 +93,8 @@ jobs:
                   atxt,
               )
               app_kts.write_text(atxt)
-              print("=== android/app/build.gradle.kts ===")
-              print(atxt)
           EOF
-
+      
       - name: Build release APK
         run: flutter build apk --release
 
