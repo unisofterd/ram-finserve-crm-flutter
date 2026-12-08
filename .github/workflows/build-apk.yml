@@ -34,7 +34,7 @@ jobs:
           restore-keys: |
             gradle-${{ runner.os }}-
 
-       - name: Generate supported Android project and test file
+      - name: Generate supported Android project and test file
         run: |
           rm -rf android/settings.gradle.kts android/app/build.gradle.kts android/build.gradle.kts
           flutter create --platforms=android --org com.licram.crm .
@@ -53,21 +53,36 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Configure Firebase and Android SDK 36
+      - name: Configure Gradle 9.3.1, AGP 9.1.1, Firebase, and SDK 36
         run: |
           python3 - << 'EOF'
           import pathlib, re
 
+          gw = pathlib.Path("android/gradle/wrapper/gradle-wrapper.properties")
+          if gw.exists():
+              gtxt = gw.read_text()
+              gtxt = re.sub(
+                  r"distributionUrl=.*",
+                  r"distributionUrl=https\\://services.gradle.org/distributions/gradle-9.3.1-bin.zip",
+                  gtxt,
+              )
+              gw.write_text(gtxt)
+
           settings_kts = pathlib.Path("android/settings.gradle.kts")
           if settings_kts.exists():
               stxt = settings_kts.read_text()
+              stxt = re.sub(
+                  r'id\("com\.android\.application"\)\s+version\s+"[^"]+"',
+                  'id("com.android.application") version "9.1.1"',
+                  stxt,
+              )
               if "com.google.gms.google-services" not in stxt:
                   stxt = re.sub(
                       r'(id\("org\.jetbrains\.kotlin\.android"\)\s+version\s+"[^"]+"\s+apply\s+false)',
                       r'id("com.google.gms.google-services") version "4.4.2" apply false\n    \1',
                       stxt,
                   )
-                  settings_kts.write_text(stxt)
+              settings_kts.write_text(stxt)
 
           app_kts = pathlib.Path("android/app/build.gradle.kts")
           if app_kts.exists():
@@ -93,8 +108,6 @@ jobs:
                   atxt,
               )
               app_kts.write_text(atxt)
-              print("=== Updated android/app/build.gradle.kts ===")
-              print(atxt)
           EOF
 
       - name: Build release APK
