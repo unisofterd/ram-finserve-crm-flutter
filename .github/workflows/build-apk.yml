@@ -113,37 +113,37 @@ jobs:
           if root_kts.exists():
               rtxt = root_kts.read_text()
               hook = """
-          // Force compileSdk 36 on every plugin AFTER its own build script has run
+          // Force compileSdk 36 on every Android library plugin.
+          // Must be registered BEFORE evaluationDependsOn(":app") runs.
           subprojects {
-              plugins.withId("com.android.library") {
-                  fun forceSdk() {
-                      val ext = extensions.findByName("android")
-                      if (ext != null) {
-                          ext.javaClass.methods
-                              .filter {
-                                  (it.name == "setCompileSdk" || it.name == "compileSdkVersion") &&
-                                      it.parameterCount == 1
+              afterEvaluate {
+                  val androidExt = extensions.findByName("android")
+                  if (androidExt != null && plugins.hasPlugin("com.android.library")) {
+                      androidExt.javaClass.methods
+                          .filter { it.name == "setCompileSdk" && it.parameterCount == 1 }
+                          .forEach { m ->
+                              try {
+                                  m.invoke(androidExt, 36)
+                              } catch (e: Exception) {
+                                  println("compileSdk override failed for ${project.name}: ${e.cause ?: e}")
                               }
-                              .forEach { m ->
-                                  try {
-                                      m.invoke(ext, 36)
-                                  } catch (_: Exception) {
-                                  }
-                              }
-                      }
-                  }
-                  if (state.executed) {
-                      forceSdk()
-                  } else {
-                      afterEvaluate { forceSdk() }
+                          }
                   }
               }
           }
           """
-              if "forceSdk" not in rtxt:
-                  rtxt = rtxt + "\n" + hook
+              if "compileSdk override failed" not in rtxt:
+                  # keep any import lines at the very top, insert hook right after them
+                  lines = rtxt.splitlines()
+                  idx = 0
+                  while idx < len(lines) and (lines[idx].startswith("import ") or lines[idx].strip() == ""):
+                      idx += 1
+                  rtxt = "\n".join(lines[:idx]) + "\n" + hook + "\n" + "\n".join(lines[idx:]) + "\n"
                   root_kts.write_text(rtxt)
           EOF
+
+      - name: Show generated root build.gradle.kts (debug)
+        run: cat android/build.gradle.kts
 
       - name: Build release APK
         run: flutter build apk --release
