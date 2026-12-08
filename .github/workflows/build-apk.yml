@@ -93,23 +93,43 @@ jobs:
                       'id("kotlin-android")\n    id("com.google.gms.google-services")',
                   )
               atxt = re.sub(
-                  r"(?m)^(\s*)(compileSdk|compileSdkVersion)\s*(?:=|\()?\s*[^)\r\n]+(\))?\s*$",
+                  r"(?m)^(\s*)(?:compileSdk|compileSdkVersion)\b[^\r\n]*$",
                   r"\1compileSdk = 36",
                   atxt,
               )
               atxt = re.sub(
-                  r"(?m)^(\s*)(targetSdk|targetSdkVersion)\s*(?:=|\()?\s*[^)\r\n]+(\))?\s*$",
+                  r"(?m)^(\s*)(?:targetSdk|targetSdkVersion)\b[^\r\n]*$",
                   r"\1targetSdk = 36",
                   atxt,
               )
               atxt = re.sub(
-                  r"(?m)^(\s*)(minSdk|minSdkVersion)\s*(?:=|\()?\s*[^)\r\n]+(\))?\s*$",
+                  r"(?m)^(\s*)(?:minSdk|minSdkVersion)\b[^\r\n]*$",
                   r"\1minSdk = 23",
                   atxt,
               )
               app_kts.write_text(atxt)
-              print("=== FINAL android/app/build.gradle.kts ===")
+              print("=== android/app/build.gradle.kts ===")
               print(atxt)
+
+          root_kts = pathlib.Path("android/build.gradle.kts")
+          if root_kts.exists():
+              rtxt = root_kts.read_text()
+              hook = """
+          subprojects {
+              afterEvaluate {
+                  val ext = extensions.findByName("android")
+                  if (ext != null) {
+                      try {
+                          val m = ext.javaClass.getMethod("setCompileSdk", Int::class.javaPrimitiveType)
+                          m.invoke(ext, 36)
+                      } catch (_: Exception) {}
+                  }
+              }
+          }
+          """
+              if "setCompileSdk" not in rtxt:
+                  rtxt = rtxt + "\n" + hook
+                  root_kts.write_text(rtxt)
           EOF
 
       - name: Build release APK
