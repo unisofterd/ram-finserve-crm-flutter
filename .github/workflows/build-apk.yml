@@ -34,10 +34,10 @@ jobs:
           restore-keys: |
             gradle-${{ runner.os }}-
 
-      - name: Generate supported Android project and test file
+       - name: Generate supported Android project and test file
         run: |
           rm -rf android/settings.gradle.kts android/app/build.gradle.kts android/build.gradle.kts
-          flutter create --force --platforms=android --org com.licram.crm .
+          flutter create --platforms=android --org com.licram.crm .
           mkdir -p test
           cat << 'EOF' > test/widget_test.dart
           import 'package:flutter_test/flutter_test.dart';
