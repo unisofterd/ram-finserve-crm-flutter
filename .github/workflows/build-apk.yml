@@ -108,26 +108,27 @@ jobs:
                   atxt,
               )
               app_kts.write_text(atxt)
-              print("=== android/app/build.gradle.kts ===")
-              print(atxt)
 
           root_kts = pathlib.Path("android/build.gradle.kts")
           if root_kts.exists():
               rtxt = root_kts.read_text()
               hook = """
           subprojects {
-              afterEvaluate {
+              plugins.withId("com.android.library") {
                   val ext = extensions.findByName("android")
                   if (ext != null) {
                       try {
-                          val m = ext.javaClass.getMethod("setCompileSdk", Int::class.javaPrimitiveType)
-                          m.invoke(ext, 36)
-                      } catch (_: Exception) {}
+                          ext.javaClass.getMethod("setCompileSdk", Int::class.javaPrimitiveType).invoke(ext, 36)
+                      } catch (_: Exception) {
+                          try {
+                              ext.javaClass.getMethod("compileSdkVersion", Int::class.javaPrimitiveType).invoke(ext, 36)
+                          } catch (_: Exception) {}
+                      }
                   }
               }
           }
           """
-              if "setCompileSdk" not in rtxt:
+              if 'plugins.withId("com.android.library")' not in rtxt:
                   rtxt = rtxt + "\n" + hook
                   root_kts.write_text(rtxt)
           EOF
