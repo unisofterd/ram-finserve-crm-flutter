@@ -53,7 +53,7 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-       - name: Configure Gradle 9.3.1, AGP 9.1.1, Firebase, and SDK 36
+      - name: Configure Gradle 9.3.1, AGP 9.1.1, Firebase, and SDK 36
         run: |
           python3 - << 'EOF'
           import pathlib, re
@@ -111,7 +111,7 @@ jobs:
               print("=== FINAL android/app/build.gradle.kts ===")
               print(atxt)
           EOF
-          
+
       - name: Build release APK
         run: flutter build apk --release
 
