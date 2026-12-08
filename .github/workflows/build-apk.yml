@@ -113,22 +113,34 @@ jobs:
           if root_kts.exists():
               rtxt = root_kts.read_text()
               hook = """
+          // Force compileSdk 36 on every plugin AFTER its own build script has run
           subprojects {
               plugins.withId("com.android.library") {
-                  val ext = extensions.findByName("android")
-                  if (ext != null) {
-                      try {
-                          ext.javaClass.getMethod("setCompileSdk", Int::class.javaPrimitiveType).invoke(ext, 36)
-                      } catch (_: Exception) {
-                          try {
-                              ext.javaClass.getMethod("compileSdkVersion", Int::class.javaPrimitiveType).invoke(ext, 36)
-                          } catch (_: Exception) {}
+                  fun forceSdk() {
+                      val ext = extensions.findByName("android")
+                      if (ext != null) {
+                          ext.javaClass.methods
+                              .filter {
+                                  (it.name == "setCompileSdk" || it.name == "compileSdkVersion") &&
+                                      it.parameterCount == 1
+                              }
+                              .forEach { m ->
+                                  try {
+                                      m.invoke(ext, 36)
+                                  } catch (_: Exception) {
+                                  }
+                              }
                       }
+                  }
+                  if (state.executed) {
+                      forceSdk()
+                  } else {
+                      afterEvaluate { forceSdk() }
                   }
               }
           }
           """
-              if 'plugins.withId("com.android.library")' not in rtxt:
+              if "forceSdk" not in rtxt:
                   rtxt = rtxt + "\n" + hook
                   root_kts.write_text(rtxt)
           EOF
